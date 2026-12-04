@@ -1,6 +1,18 @@
 # 2.1.2 深入理解注意力机制
 
-设词表中参与计算的 Key 有 n 个，每个词向量维度为 d。则单个向量 v_apple、v_banana、v_chair 的形状都是 1×d；把它们按行堆叠后，K 的形状为 n×d（此处 n=3，所以 K 是 3×d）。Query q 按行向量表示，形状为 1×d，因此 Kᵀ 的形状为 d×n，x = qKᵀ 的形状为 1×n，表示 Query 对 n 个 Key 的相似度分数。
+设词表中参与计算的 Key 有 $L_{kv}$ 个，每个词向量维度为 $d_k$。则单个向量 $k_{\mathrm{apple}}$、$k_{\mathrm{banana}}$、$k_{\mathrm{chair}}$ 的形状都是 $1\times d_k$；把它们按行堆叠后，$K$ 的形状为 $L_{kv}\times d_k$（此处 $L_{kv}=3$，所以 $K$ 是 $3\times d_k$）。Query $q$ 按行向量表示，形状为 $1\times d_k$，因此 $K^\top$ 的形状为 $d_k\times L_{kv}$，$qK^\top$ 的形状为 $1\times L_{kv}$，表示 Query 对 $L_{kv}$ 个 Key 的相似度分数。
+
+$L$ 泛指当前张量的序列轴长度，$S$ 专指源序列长度，$T$ 专指目标序列长度。例如，编码器输入的 $(B,L,D)$ 中 $L=S$，解码器输入的 $(B,L,D)$ 中 $L=T$。
+
+$L_q$ 表示 Query 的序列长度，$L_{kv}$ 表示 Key 和 Value 共有的序列长度。
+
+| 注意力场景 | $L_q$ | $L_{kv}$ |
+| --- | --- | --- |
+| 编码器自注意力 | $S$ | $S$ |
+| 解码器掩码自注意力 | $T$ | $T$ |
+| 解码器交叉注意力 | $T$ | $S$ |
+
+$D$ 是模型宽度，$D_{\mathrm{attn}}$ 是注意力投影总宽度，$n_{\mathrm{head}}$ 是头数，$d_h=D_{\mathrm{attn}}/n_{\mathrm{head}}$ 是单头宽度。$D_{\mathrm{ff}}$ 是前馈网络的中间宽度。
 
 # 2.2.3 归一化与层归一化（Normalization & Layer Normalization）
 
@@ -66,14 +78,14 @@ LayerNorm 所使用的基础方法就是 Z-score 标准化。
 以 Transformer 为例，假设输入张量的形状为：
 
 ```python
-x.shape = (batch_size, seq_len, hidden_dim)
+x.shape = (B, L, D)
 ```
 
 其中：
 
-- `batch_size`：一个批次包含多少条序列。
-- `seq_len`：每条序列包含多少个 token。
-- `hidden_dim`：每个 token 对应的隐藏向量维度。
+- `B`：一个批次包含多少条序列。
+- `L`：每条序列包含多少个 token。
+- `D`：每个 token 对应的隐藏向量维度。
 
 假设输入形状为 `(2, 3, 4)`：
 
@@ -92,14 +104,14 @@ x.shape = (batch_size, seq_len, hidden_dim)
 在 Transformer 中，通常使用：
 
 ```python
-self.norm = nn.LayerNorm(hidden_dim)
+self.norm = nn.LayerNorm(D)
 ```
 
 这意味着：
 
 - 不跨越不同的序列。
 - 不跨越不同的 token。
-- 仅在每个 token 自身的 `hidden_dim` 维度上进行归一化。
+- 仅在每个 token 自身的 `D` 维度上进行归一化。
 
 每个 token 都使用自己的均值和方差。
 
@@ -108,18 +120,18 @@ self.norm = nn.LayerNorm(hidden_dim)
 
 ## 4. LayerNorm 的数学公式
 
-对于隐藏向量 $x=[x_1,x_2,\dots,x_d]$：
+对于隐藏向量 $x=[x_1,x_2,\dots,x_D]$：
 
 均值：
 
 $$
-\mu=\frac{1}{d}\sum_{i=1}^{d}x_i
+\mu=\frac{1}{D}\sum_{i=1}^{D}x_i
 $$
 
 方差：
 
 $$
-\sigma^2=\frac{1}{d}\sum_{i=1}^{d}(x_i-\mu)^2
+\sigma^2=\frac{1}{D}\sum_{i=1}^{D}(x_i-\mu)^2
 $$
 
 标准化：
@@ -130,7 +142,7 @@ $$
 
 其中：
 
-- $d$：隐藏向量的维度。
+- $D$：隐藏向量的维度。
 - $\mu$：当前隐藏向量的均值。
 - $\sigma^2$：当前隐藏向量的方差。
 - $\epsilon$：用于避免除零、提高数值稳定性的常数。
@@ -141,7 +153,7 @@ $$
 
 两者最核心的区别是归一化所涉及的数据范围不同。
 
-为了方便理解，假设输入为二维张量 `(batch_size, hidden_dim)`。
+为了方便理解，假设输入为二维张量 `(B, D)`。
 
 ### 5.1 Batch Normalization
 

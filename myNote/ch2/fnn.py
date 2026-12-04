@@ -6,12 +6,12 @@ import torch.nn.functional as F
 class FNN(nn.Module):
     """FNN 前馈神经网络"""
 
-    def __init__(self, dim: int, hidden_dim: int, dropout: float):
+    def __init__(self, D: int, D_ff: int, dropout: float):
         super().__init__()
-        # 定义第一层线性变换
-        self.w1 = nn.Linear(dim, hidden_dim, bias=False)
-        # 第二层线性变换
-        self.w2 = nn.Linear(hidden_dim, dim, bias=False)
+        # 定义第一层线性变换（D -> D_ff）
+        self.w1 = nn.Linear(D, D_ff, bias=False)
+        # 第二层线性变换（D_ff -> D）
+        self.w2 = nn.Linear(D_ff, D, bias=False)
         # 定义 dropout 防止过拟合
         self.dropout = nn.Dropout(dropout)
 

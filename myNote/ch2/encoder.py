@@ -12,11 +12,11 @@ class EncoderLayer(nn.Module):
     def __init__(self, args: ModelArgs):
         super().__init__()
         # 一个 Encoder Layer 有两个LayerNorn，分别在 Attention 和 FNN 前
-        self.attention_norm = LayerNorm(args.n_embd)
+        self.attention_norm = LayerNorm(args.D)
         # Encoder 不需要掩码
         self.attention = MultiHeadAttention(args, is_casual=False)
-        self.fnn_norm = LayerNorm(args.n_embd)
-        self.fnn = FNN(args.dim, args.dim, args.dropout)
+        self.fnn_norm = LayerNorm(args.D)
+        self.fnn = FNN(args.D_attn, args.D_attn, args.dropout)
 
     def forward(self, x):
         # 层归一化
@@ -29,13 +29,13 @@ class EncoderLayer(nn.Module):
 
 
 class Encoder(nn.Module):
-    """Encoder 块，由 N 个 Encoder Layer 组成"""
+    """Encoder 块，由 n_layer 个 Encoder Layer 组成"""
 
     def __init__(self, args: ModelArgs):
         super().__init__()
-        # n 层
+        # n_layer 层
         self.layers = nn.ModuleList([EncoderLayer(args) for _ in range(args.n_layer)])
-        self.norm = LayerNorm(args.n_embd)
+        self.norm = LayerNorm(args.D)
 
     def forward(self, x):
         for layer in self.layers:

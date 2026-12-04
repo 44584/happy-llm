@@ -6,15 +6,15 @@ from torch import Tensor
 class LayerNorm(nn.Module):
     """层归一化"""
 
-    def __init__(self, features, eps=1e-6):
+    def __init__(self, D, eps=1e-6):
         super().__init__()
         # 两个可学习的向量，分别用于缩放和平移
-        self.a_2 = nn.Parameter(torch.ones(features))
-        self.b_2 = nn.Parameter(torch.zeros(features))
+        self.a_2 = nn.Parameter(torch.ones(D))
+        self.b_2 = nn.Parameter(torch.zeros(D))
         self.eps = eps
 
     def forward(self, x: Tensor):
-        # x: (B, L, dim)
+        # x: (B, L, D)
         # 为每个样本，求所有维度的均值和方差
         # mean: (B, L, 1)
         mean = x.mean(-1, keepdim=True)

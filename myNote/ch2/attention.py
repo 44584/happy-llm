@@ -65,10 +65,11 @@ from dataclasses import dataclass
 
 @dataclass
 class ModelArgs:
-    n_embd: int = 512
-    dim: int = 512  # n_heads * head_dim，head_dim 对应前文的 d_k
-    n_heads: int = 8
-    dropout: float = 0.1
+    n_layer: int = 6       # EncoderLayer 的层数
+    n_embd: int = 512      # 原始输入的维度，也是残差流的特征维度
+    dim: int = 512         # 注意力输出及 MLP 使用的特征维度
+    n_heads: int = 8       # 注意力头数
+    dropout: float = 0.1   # Dropout 概率
     max_seq_len: int = 1024
 
 

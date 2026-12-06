@@ -75,6 +75,8 @@ class ModelArgs:
         D: 原始输入的维度，也是残差流的维度
         D_attn: 注意力投影的总宽度，也是注意力输出和 FNN 使用的特征维度
         n_head: 注意力头数
+        max_seq_len: 最大输入序列长度
+        vocab_size: 词表大小
     """
 
     n_layer: int = 6
@@ -83,6 +85,7 @@ class ModelArgs:
     n_head: int = 8
     dropout: float = 0.1
     max_seq_len: int = 1024
+    vocab_size: int = 10000
 
 
 """

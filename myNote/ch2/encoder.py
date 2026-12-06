@@ -5,6 +5,10 @@ from layerNorm import LayerNorm
 from attention import MultiHeadAttention, ModelArgs
 from fnn import FNN
 
+"""
+Encoder 只处理源序列；
+"""
+
 
 class EncoderLayer(nn.Module):
     """每个 Encoder Layer 包括一个注意力层和一个前馈神经网络"""

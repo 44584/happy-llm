@@ -101,7 +101,7 @@ class MultiHeadAttention(nn.Module):
         self.d_h = args.D_attn // args.n_head  # 本实现中 d_k = d_v = d_h
         self.n_head = args.n_head
 
-        # 创建 wq. wk, wv 三个投影矩阵；为了并行计算，创建的是拼接后的矩阵
+        # 创建 wq, wk, wv 三个投影矩阵；为了并行计算，创建的是拼接后的矩阵
         self.wq = nn.Linear(args.D, self.n_head * self.d_h, bias=False)
         self.wk = nn.Linear(args.D, self.n_head * self.d_h, bias=False)
         self.wv = nn.Linear(args.D, self.n_head * self.d_h, bias=False)
@@ -130,7 +130,7 @@ class MultiHeadAttention(nn.Module):
         B, L_q, _ = query_input.shape
         L_kv = key_input.size(1)
 
-        # 分别投影
+        # 分别投影, ( , , D) -> ( , , D_attn)
         Q, K, V = self.wq(query_input), self.wk(key_input), self.wv(value_input)
 
         # 拆头 (B, L, D_attn) -> (B, L, n_head, d_h),
